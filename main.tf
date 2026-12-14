@@ -180,15 +180,15 @@ resource "kubernetes_ingress_v1" "ingress" {
   metadata {
     name = "${var.app_name}-ingress"
     annotations = {
-      "ingress.kubernetes.io/rewrite-target"   = "/",
       "kubernetes.io/ingress.class"            = "alb"
       "alb.ingress.kubernetes.io/scheme"       = "internet-facing"
       "alb.ingress.kubernetes.io/listen-ports" = "[{\"HTTP\": 80}, {\"HTTPS\":443}]"
-      "alb.ingress.kubernetes.io/actions.ssl-redirect" = "{\"Type\": \"redirect\", \"RedirectConfig\": { \"Protocol\": \"HTTPS\", \"Port\": \"443\", \"StatusCode\": \"HTTP_301\"}}"
+      "alb.ingress.kubernetes.io/ssl-redirect" = "443"
     }
   }
 
   spec {
+    ingress_class_name = "alb"
     default_backend {
       service {
         name = var.app_name
@@ -203,28 +203,11 @@ resource "kubernetes_ingress_v1" "ingress" {
     }
 
     rule {
-      http {
-        path {
-          path = "/*"
-          backend {
-            service {
-              name = "ssl-redirect"
-              port {
-                name = "use-annotation"
-              }
-            }
-          }
-        }
-      }
-
-    }
-
-    rule {
       host = local.hostname
 
       http {
         path {
-          path = "/"
+          path = "/*"
 
           backend {
             service {
